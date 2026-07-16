@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proposta — E-commerce de Moda Feminina</title>
+<style>
+  :root{
+    --off-white:#faf7f2;
+    --beige:#f1e7da;
+    --pink:#f6e6e3;
+    --pink-deep:#e9c9c3;
+    --rose:#b8635c;
+    --rose-dark:#9a4d47;
+    --ink:#211c1a;
+    --gray:#6b6560;
+    --gray-soft:#9c948c;
+    --line:rgba(33,28,26,0.10);
+    --card-radius:22px;
+    --shadow-soft:0 20px 60px rgba(33,28,26,0.08);
+    --shadow-lift:0 30px 80px rgba(33,28,26,0.16);
+    --serif: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    font-family:var(--sans);
+    color:var(--ink);
+    background:var(--off-white);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  section{
+    min-height:100vh;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:120px 8vw 90px;
+    position:relative;
+    scroll-margin-top:0;
+  }
+
+  .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:3px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--rose-dark);
+    margin-bottom:18px;
+    opacity:0;
+  }
+  .eyebrow::before{content:'— '; color:var(--rose);}
+
+  h1,h2,h3{
+    font-family:var(--serif);
+    font-weight:400;
+    line-height:1.08;
+    letter-spacing:-0.01em;
+  }
+
+  h2{ font-size:clamp(32px,4.4vw,58px); margin-bottom:22px; opacity:0;}
+  .section-sub{ font-size:clamp(15px,1.4vw,19px); color:var(--gray); max-width:640px; margin-bottom:56px; line-height:1.6; opacity:0;}
+
+  em{ font-style:italic; color:var(--rose); }
+
+  /* ---------- fade-in system ---------- */
+  .reveal{ opacity:0; transform:translateY(28px); transition:opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in-view{ opacity:1; transform:translateY(0); }
+  .reveal-d1.in-view{ transition-delay:.08s; }
+  .reveal-d2.in-view{ transition-delay:.16s; }
+  .reveal-d3.in-view{ transition-delay:.24s; }
+  .reveal-d4.in-view{ transition-delay:.32s; }
+  .reveal-d5.in-view{ transition-delay:.4s; }
+  .reveal-d6.in-view{ transition-delay:.48s; }
+
+  /* ---------- top progress bar ---------- */
+  #progress-bar{
+    position:fixed; top:0; left:0; height:3px; width:0%;
+    background:linear-gradient(90deg,var(--rose),var(--rose-dark));
+    z-index:9999; transition:width .12s linear;
+  }
+
+  /* ---------- brand mark ---------- */
+  .brandmark{
+    position:fixed; top:28px; left:8vw; z-index:900;
+    font-family:var(--serif); font-size:20px; letter-spacing:.5px;
+    display:flex; align-items:baseline; gap:8px; color:var(--ink);
+    mix-blend-mode:difference;
+    filter:invert(1);
+  }
+  .brandmark span{ font-family:var(--sans); font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--gray); }
+
+  /* ---------- dot navigation ---------- */
+  #dotnav{
+    position:fixed; right:28px; top:50%; transform:translateY(-50%);
+    z-index:900; display:flex; flex-direction:column; gap:14px;
+  }
+  #dotnav button{
+    width:9px; height:9px; border-radius:50%; border:1.5px solid var(--gray-soft);
+    background:transparent; cursor:pointer; padding:0; position:relative;
+    transition:all .3s ease;
+  }
+  #dotnav button::after{
+    content:attr(data-label);
+    position:absolute; right:22px; top:50%; transform:translateY(-50%);
+    font-size:11px; white-space:nowrap; color:var(--ink);
+    background:var(--off-white); padding:4px 10px; border-radius:8px;
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+    box-shadow:var(--shadow-soft);
+  }
+  #dotnav button:hover::after{ opacity:1; }
+  #dotnav button.active{ background:var(--rose); border-color:var(--rose); transform:scale(1.35); }
+
+  @media (max-width:900px){ #dotnav{display:none;} .brandmark{top:20px; left:24px;} }
+
+  /* ================= COVER ================= */
+  #cover{
+    background:
+      radial-gradient(circle at 15% 20%, rgba(233,201,195,0.55), transparent 55%),
+      radial-gradient(circle at 85% 80%, rgba(241,231,218,0.7), transparent 55%),
+      linear-gradient(180deg, var(--off-white), var(--beige));
+    padding-top:0; justify-content:center;
+  }
+  .cover-grid{
+    display:grid; grid-template-columns:1.05fr .95fr; gap:60px; align-items:center;
+    width:100%;
+  }
+  .cover-tag{
+    display:inline-flex; align-items:center; gap:10px;
+    font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:var(--rose-dark);
+    background:rgba(184,99,92,0.08); border:1px solid rgba(184,99,92,0.25);
+    padding:8px 16px; border-radius:100px; margin-bottom:34px; opacity:0;
+  }
+  .cover-tag .dot{ width:6px; height:6px; border-radius:50%; background:var(--rose); animation:pulse 2.4s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+  #cover h1{ font-size:clamp(42px,6vw,84px); margin-bottom:26px; opacity:0; }
+  #cover h1 .accent{ display:block; color:var(--rose); }
+  #cover p.lead{ font-size:clamp(16px,1.6vw,20px); color:var(--gray); max-width:520px; line-height:1.7; margin-bottom:44px; opacity:0; }
+
+  .cover-actions{ display:flex; gap:16px; align-items:center; opacity:0; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--sans); font-size:13px; letter-spacing:1.2px; text-transform:uppercase;
+    padding:16px 30px; border-radius:100px; cursor:pointer; border:none;
+    display:inline-flex; align-items:center; gap:10px; font-weight:600;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, background .3s ease;
+  }
+  .btn-primary{ background:var(--ink); color:var(--off-white); }
+  .btn-primary:hover{ transform:translateY(-3px); box-shadow:0 18px 34px rgba(33,28,26,0.28); }
+  .btn-ghost{ background:transparent; color:var(--ink); border:1.5px solid var(--line); }
+  .btn-ghost:hover{ transform:translateY(-3px); background:rgba(33,28,26,0.04); }
+
+  .cover-credit{
+    margin-top:56px; font-size:12px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--gray); opacity:0;
+  }
+
+  .cover-mock{ position:relative; opacity:0; }
+  .browser-frame{
+    background:#fff; border-radius:18px; overflow:hidden;
+    box-shadow:var(--shadow-lift);
+    transform:perspective(1400px) rotateY(-7deg) rotateX(2deg);
+    transition:transform .6s cubic-bezier(.2,.8,.2,1);
+    border:1px solid var(--line);
+  }
+  .browser-frame:hover{ transform:perspective(1400px) rotateY(-2deg) rotateX(0deg) translateY(-6px); }
+  .browser-bar{ background:#efe9e2; padding:11px 14px; display:flex; gap:6px; }
+  .browser-bar span{ width:9px; height:9px; border-radius:50%; background:#d8cfc5; }
+  .browser-frame img{ display:block; width:100%; height:auto; }
+  .float-badge{
+    position:absolute; background:#fff; border-radius:16px; box-shadow:var(--shadow-soft);
+    padding:16px 20px; display:flex; align-items:center; gap:12px; z-index:5;
+    animation:float 5s ease-in-out infinite;
+  }
+  .float-badge.b1{ top:-6%; left:-9%; animation-delay:.2s; }
+  .float-badge.b2{ bottom:6%; right:-11%; animation-delay:1.1s; }
+  @keyframes float{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-14px);} }
+  .float-badge .ico{ width:38px; height:38px; border-radius:10px; background:var(--pink); display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .float-badge b{ display:block; font-size:15px; }
+  .float-badge span{ font-size:11px; color:var(--gray); }
+
+  .scroll-cue{ position:absolute; bottom:34px; left:8vw; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--gray); display:flex; align-items:center; gap:10px; opacity:0;}
+  .scroll-cue .bar{ width:1px; height:30px; background:var(--gray-soft); position:relative; overflow:hidden;}
+  .scroll-cue .bar::after{ content:''; position:absolute; top:-100%; left:0; width:100%; height:100%; background:var(--rose); animation:scrolldown 1.8s infinite; }
+  @keyframes scrolldown{ 0%{top:-100%;} 100%{top:100%;} }
+
+  @media (max-width:900px){
+    .cover-grid{ grid-template-columns:1fr; }
+    .cover-mock{ order:-1; margin-bottom:20px; }
+    .float-badge{ display:none; }
+    .browser-frame{ transform:none; }
+  }
+
+  /* ================= shared card system ================= */
+  .card{
+    background:#fff; border-radius:var(--card-radius); border:1px solid var(--line);
+    box-shadow:var(--shadow-soft); transition:transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s ease, border-color .4s ease;
+  }
+  .card:hover{ transform:translateY(-6px); box-shadow:var(--shadow-lift); }
+
+  /* ================= OBJETIVOS ================= */
+  #objetivos{ background:var(--off-white); }
+  .obj-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:20px; width:100%; }
+  .obj-card{ padding:34px 24px; }
+  .obj-card .num{ font-family:var(--serif); font-size:15px; color:var(--rose); margin-bottom:20px; }
+  .obj-card .ico{ font-size:26px; margin-bottom:18px; display:block; }
+  .obj-card h4{ font-size:16px; font-weight:600; margin-bottom:10px; line-height:1.35; }
+  .obj-card p{ font-size:13.5px; color:var(--gray); line-height:1.55; }
+  @media (max-width:1100px){ .obj-grid{ grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .obj-grid{ grid-template-columns:1fr;} }
+
+  /* ================= FUNCIONALIDADES ================= */
+  #funcionalidades{ background:linear-gradient(180deg, var(--beige), var(--off-white)); }
+  .feat-groups{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; width:100%; }
+  .feat-block{ padding:30px 28px; }
+  .feat-block h3{ font-size:19px; margin-bottom:6px; }
+  .feat-block .count{ font-size:11px; color:var(--rose-dark); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:20px; display:block; }
+  .feat-block ul{ list-style:none; }
+  .feat-block li{
+    font-size:14px; color:var(--ink); padding:9px 0; display:flex; align-items:center; gap:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .feat-block li:last-child{ border-bottom:none; }
+  .feat-block li::before{ content:'✓'; color:var(--rose); font-weight:700; font-size:12px; }
+  @media (max-width:1000px){ .feat-groups{ grid-template-columns:1fr; } }
+
+  /* ================= TELAS (slider) ================= */
+  #telas{ background:var(--off-white); }
+  .tela-slider{ width:100%; position:relative; }
+  .tela-stage{
+    position:relative; overflow:hidden; border-radius:26px;
+    background:#fff; border:1px solid var(--line); box-shadow:var(--shadow-lift);
+  }
+  .tela-track{ display:flex; transition:transform .65s cubic-bezier(.2,.8,.2,1); }
+  .tela-slide{ flex:0 0 100%; width:100%; }
+  .tela-frame{
+    position:relative; display:flex; align-items:center; justify-content:center;
+    height:600px; padding:34px;
+    background:radial-gradient(circle at 30% 20%, rgba(233,201,195,0.35), transparent 55%), linear-gradient(180deg, var(--beige), var(--off-white));
+  }
+  .tela-frame img{ max-width:100%; max-height:100%; object-fit:contain; border-radius:12px; box-shadow:0 24px 54px rgba(33,28,26,0.16); }
+  .tela-badge{
+    position:absolute; top:20px; left:20px; z-index:2; background:rgba(255,255,255,0.92);
+    font-size:11px; letter-spacing:1px; font-weight:600; padding:7px 14px; border-radius:100px; color:var(--ink);
+    box-shadow:var(--shadow-soft);
+  }
+  .tela-caption{ display:flex; align-items:baseline; justify-content:space-between; gap:20px; padding:24px 32px; border-top:1px solid var(--line); }
+  .tela-caption h4{ font-size:18px; font-weight:400; font-family:var(--serif); }
+  .tela-caption span{ font-size:12px; color:var(--gray); text-transform:uppercase; letter-spacing:1px; text-align:right; }
+
+  .tela-arrow{
+    position:absolute; top:50%; transform:translateY(-50%); z-index:5;
+    width:50px; height:50px; border-radius:50%; border:1px solid var(--line);
+    background:rgba(255,255,255,0.92); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:22px; color:var(--ink);
+    transition:all .3s ease; box-shadow:var(--shadow-soft);
+  }
+  .tela-arrow:hover{ background:var(--ink); color:#fff; transform:translateY(-50%) scale(1.08); }
+  .tela-arrow.prev{ left:22px; }
+  .tela-arrow.next{ right:22px; }
+
+  .tela-dots{ display:flex; justify-content:center; gap:10px; margin-top:28px; }
+  .tela-dots button{ width:8px; height:8px; border-radius:50%; border:none; background:var(--line); cursor:pointer; transition:all .3s ease; padding:0; }
+  .tela-dots button.active{ background:var(--rose); width:28px; border-radius:6px; }
+
+  @media (max-width:900px){
+    .tela-frame{ height:360px; padding:20px; }
+    .tela-arrow{ width:40px; height:40px; font-size:18px; }
+    .tela-arrow.prev{ left:10px; } .tela-arrow.next{ right:10px; }
+    .tela-caption{ padding:18px 22px; flex-direction:column; align-items:flex-start; gap:6px; }
+    .tela-caption span{ text-align:left; }
+  }
+
+  /* ================= INTEGRAÇÕES ================= */
+  #integracoes{ background:linear-gradient(180deg, var(--off-white), var(--pink) 120%); }
+  .int-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:18px; width:100%; }
+  .int-card{ padding:28px 18px; text-align:center; }
+  .int-card .ico{
+    width:52px; height:52px; border-radius:50%; background:var(--pink);
+    display:flex; align-items:center; justify-content:center; font-size:22px;
+    margin:0 auto 16px; transition:transform .4s ease, background .4s ease;
+  }
+  .int-card:hover .ico{ transform:rotate(-8deg) scale(1.08); background:var(--pink-deep); }
+  .int-card h4{ font-size:14px; font-weight:600; margin-bottom:4px; }
+  .int-card span{ font-size:11.5px; color:var(--gray); }
+  .int-card.locked{ opacity:.6; }
+  .int-card .tag{ display:inline-block; margin-top:8px; font-size:9.5px; letter-spacing:1px; text-transform:uppercase; background:var(--ink); color:#fff; padding:3px 8px; border-radius:100px; }
+  @media (max-width:1100px){ .int-grid{ grid-template-columns:repeat(3,1fr);} }
+  @media (max-width:560px){ .int-grid{ grid-template-columns:repeat(2,1fr);} }
+
+  /* ================= PRAZO ================= */
+  #prazo{ background:var(--off-white); }
+  .prazo-flow{ display:flex; gap:0; width:100%; align-items:stretch; flex-wrap:wrap; }
+  .prazo-step{ flex:1; min-width:170px; padding:30px 22px; position:relative; text-align:left; }
+  .prazo-step + .prazo-step{ border-left:1px dashed var(--line); }
+  .prazo-step .days{ font-family:var(--serif); font-size:38px; color:var(--rose); display:block; margin-bottom:14px; }
+  .prazo-step h4{ font-size:14.5px; font-weight:600; margin-bottom:8px; }
+  .prazo-step p{ font-size:12.5px; color:var(--gray); line-height:1.5; }
+  .prazo-total{
+    margin-top:50px; padding:44px; border-radius:var(--card-radius);
+    background:var(--ink); color:var(--off-white); display:flex; align-items:center; justify-content:space-between; gap:30px; flex-wrap:wrap;
+  }
+  .prazo-total .big{ font-family:var(--serif); font-size:clamp(36px,5vw,64px); color:#fff; }
+  .prazo-total .big span{ color:var(--pink-deep); }
+  .prazo-total p{ max-width:420px; color:#cfc7bf; font-size:14px; line-height:1.6; }
+  @media (max-width:900px){ .prazo-step + .prazo-step{ border-left:none; border-top:1px dashed var(--line);} }
+
+  /* ================= CRONOGRAMA ================= */
+  #cronograma{ background:linear-gradient(180deg, var(--beige), var(--off-white)); }
+  .timeline{ position:relative; width:100%; padding-top:10px; }
+  .timeline .track{ position:absolute; top:26px; left:0; right:0; height:2px; background:var(--line); }
+  .timeline .track-fill{ position:absolute; top:0; left:0; height:100%; width:0%; background:var(--rose); transition:width 1.6s cubic-bezier(.2,.7,.2,1); }
+  .timeline-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:24px; position:relative; }
+  .week{ padding-top:0; }
+  .week .marker{ width:14px; height:14px; border-radius:50%; background:#fff; border:2.5px solid var(--rose); margin-bottom:26px; position:relative; z-index:2; transition:background .4s ease; }
+  .week.in-view .marker{ background:var(--rose); }
+  .week h4{ font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--rose-dark); margin-bottom:10px; }
+  .week .card{ padding:22px; font-size:13.5px; color:var(--gray); line-height:1.6; }
+  .week .card b{ display:block; color:var(--ink); font-size:15px; margin-bottom:8px; font-family:var(--serif); }
+  @media (max-width:900px){ .timeline-grid{ grid-template-columns:1fr; } .timeline .track{ display:none; } }
+
+  /* ================= PLANOS ================= */
+  #planos{ background:var(--off-white); }
+  .plans-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:26px; width:100%; align-items:stretch; }
+  .plan{ display:flex; flex-direction:column; padding:38px 32px; position:relative; }
+  .plan.featured{ border:1.5px solid var(--rose); transform:scale(1.035); box-shadow:var(--shadow-lift); }
+  .plan.featured:hover{ transform:scale(1.035) translateY(-6px); }
+  .plan .ribbon{
+    position:absolute; top:-14px; left:32px; background:var(--rose); color:#fff; font-size:10.5px;
+    letter-spacing:1.5px; text-transform:uppercase; padding:6px 14px; border-radius:100px; font-weight:600;
+  }
+  .plan h3{ font-size:22px; margin-bottom:6px; }
+  .plan .desc{ font-size:13px; color:var(--gray); margin-bottom:22px; min-height:36px; }
+  .plan .price{ margin-bottom:6px; }
+  .plan .price .setup{ font-size:13px; color:var(--gray); }
+  .plan .price .month{ font-family:var(--serif); font-size:38px; display:flex; align-items:baseline; gap:6px; }
+  .plan .price .month span{ font-size:13px; font-family:var(--sans); color:var(--gray); font-weight:400; }
+  .plan hr{ border:none; border-top:1px solid var(--line); margin:22px 0; }
+  .plan ul{ list-style:none; flex:1; margin-bottom:24px; }
+  .plan li{ font-size:13.5px; padding:7px 0; display:flex; gap:10px; align-items:flex-start; color:var(--ink); }
+  .plan li::before{ content:'✓'; color:var(--rose); font-weight:700; font-size:11px; margin-top:2px; }
+  .plan .limits{ font-size:12px; color:var(--gray-soft); margin-bottom:20px; line-height:1.6; }
+  .plan .btn{ width:100%; justify-content:center; }
+  @media (max-width:1000px){ .plans-grid{ grid-template-columns:1fr; } .plan.featured{ transform:none; } .plan.featured:hover{ transform:translateY(-6px);} }
+
+  /* ================= RECOMENDADO ================= */
+  #recomendado{
+    background:linear-gradient(135deg, var(--pink), var(--beige));
+  }
+  .rec-wrap{ display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; width:100%; }
+  .rec-badge{ display:inline-flex; align-items:center; gap:8px; background:var(--ink); color:#fff; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; padding:8px 16px; border-radius:100px; margin-bottom:26px; }
+  .rec-points{ display:grid; gap:16px; margin-top:30px; }
+  .rec-point{ display:flex; gap:16px; align-items:flex-start; }
+  .rec-point .n{ font-family:var(--serif); font-size:22px; color:var(--rose); min-width:32px; }
+  .rec-point h4{ font-size:15px; margin-bottom:4px; }
+  .rec-point p{ font-size:13px; color:var(--gray); line-height:1.5; }
+  .rec-card{ padding:44px; text-align:center; }
+  .rec-card .price-big{ font-family:var(--serif); font-size:56px; margin:14px 0 4px; }
+  .rec-card .price-big span{ font-size:15px; font-family:var(--sans); color:var(--gray); }
+  .rec-card .compare{ display:flex; justify-content:space-around; margin-top:30px; padding-top:26px; border-top:1px solid var(--line); }
+  .rec-card .compare div b{ display:block; font-family:var(--serif); font-size:20px; }
+  .rec-card .compare div span{ font-size:11px; color:var(--gray); text-transform:uppercase; letter-spacing:1px; }
+  @media (max-width:900px){ .rec-wrap{ grid-template-columns:1fr; } }
+
+  /* ================= FECHAMENTO ================= */
+  #fechamento{
+    background:var(--ink); color:var(--off-white); text-align:center; align-items:center;
+  }
+  #fechamento .eyebrow{ color:var(--pink-deep); justify-content:center; text-align:center; }
+  #fechamento h2{ color:#fff; max-width:900px; margin-left:auto; margin-right:auto; }
+  #fechamento .section-sub{ color:#cfc7bf; margin-left:auto; margin-right:auto; text-align:center; }
+  .close-actions{ display:flex; justify-content:center; gap:16px; margin-bottom:70px; flex-wrap:wrap; opacity:0;}
+  #fechamento .btn-primary{ background:var(--rose); }
+  #fechamento .btn-primary:hover{ box-shadow:0 18px 34px rgba(184,99,92,0.4); }
+  #fechamento .btn-ghost{ border-color:rgba(255,255,255,0.25); color:#fff; }
+  .close-mock{ max-width:920px; margin:0 auto 60px; opacity:0;}
+  .close-summary{ display:flex; justify-content:center; gap:40px; flex-wrap:wrap; color:#cfc7bf; font-size:13px; opacity:0;}
+  .close-summary b{ display:block; font-family:var(--serif); color:#fff; font-size:22px; margin-bottom:4px; }
+  footer.credit{ margin-top:70px; font-size:11px; color:#8a8177; letter-spacing:.5px; opacity:0;}
+
+  .section-index{ font-size:12px; color:var(--gray-soft); letter-spacing:2px; margin-bottom:10px; opacity:0;}
+
+  ::selection{ background:var(--rose); color:#fff; }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<div class="brandmark">Clarita <span>Proposta Comercial</span></div>
+<nav id="dotnav"></nav>
+
+<!-- ============ 1. CAPA ============ -->
+<section id="cover">
+  <div class="cover-grid">
+    <div>
+      <div class="cover-tag reveal"><span class="dot"></span> Proposta de desenvolvimento · 2026</div>
+      <h1 class="reveal reveal-d1">E-commerce de<span class="accent">Moda Feminina</span></h1>
+      <p class="lead reveal reveal-d2">Uma loja online elegante, simples de operar e preparada para crescer — do primeiro pedido à escala.</p>
+      <div class="cover-actions reveal reveal-d3">
+        <button class="btn btn-primary" onclick="goTo('planos')">Ver investimento ↓</button>
+        <button class="btn btn-ghost" onclick="goTo('telas')">Ver telas previstas</button>
+      </div>
+      <div class="cover-credit reveal reveal-d4">por Tamires Fernandes e Ícaro Matos</div>
+    </div>
+    <div class="cover-mock reveal reveal-d2">
+      <div class="browser-frame">
+        <div class="browser-bar"><span></span><span></span><span></span></div>
+        <img src="ecommerce_assets/01-home-hero.jpg" alt="Preview da home do e-commerce">
+      </div>
+      <div class="float-badge b1"><div class="ico">💳</div><div><b>Pagamento</b><span>Pix · Cartão · Boleto</span></div></div>
+      <div class="float-badge b2"><div class="ico">📦</div><div><b>Frete automático</b><span>Cálculo em tempo real</span></div></div>
+    </div>
+  </div>
+  <div class="scroll-cue"><span class="bar"></span> Role para explorar a proposta</div>
+</section>
+
+<!-- ============ 2. OBJETIVOS ============ -->
+<section id="objetivos">
+  <div class="section-index reveal">02 — Visão do projeto</div>
+  <h2 class="reveal">Objetivos da <em>plataforma</em></h2>
+  <p class="section-sub reveal reveal-d1">Cada decisão de escopo aponta para um único destino: uma operação de vendas online profissional, organizada e pronta para escalar.</p>
+  <div class="obj-grid">
+    <div class="card obj-card reveal"><span class="ico">🖥️</span><h4>Presença digital profissional</h4><p>Loja com identidade própria, visual sofisticado e experiência à altura da marca.</p></div>
+    <div class="card obj-card reveal reveal-d1"><span class="ico">🛍️</span><h4>Facilitar vendas online</h4><p>Jornada de compra fluida, do descobrimento do produto ao pagamento confirmado.</p></div>
+    <div class="card obj-card reveal reveal-d2"><span class="ico">📋</span><h4>Organização operacional</h4><p>Produtos, estoque e pedidos centralizados em um painel único e simples.</p></div>
+    <div class="card obj-card reveal reveal-d3"><span class="ico">🔗</span><h4>Integrações essenciais</h4><p>WhatsApp, pagamentos e frete conectados nativamente à operação.</p></div>
+    <div class="card obj-card reveal reveal-d4"><span class="ico">📈</span><h4>Crescimento em fases</h4><p>Estrutura pensada para evoluir de plano em plano, sem retrabalho.</p></div>
+  </div>
+</section>
+
+<!-- ============ 3. FUNCIONALIDADES ============ -->
+<section id="funcionalidades">
+  <div class="section-index reveal">03 — Escopo técnico</div>
+  <h2 class="reveal">Funcionalidades <em>inclusas</em></h2>
+  <p class="section-sub reveal reveal-d1">Uma base completa de loja virtual, organizada em três frentes: experiência de compra, conversão e gestão.</p>
+  <div class="feat-groups">
+    <div class="card feat-block reveal">
+      <h3>Experiência de compra</h3><span class="count">Vitrine &amp; navegação</span>
+      <ul>
+        <li>Home</li><li>Catálogo</li><li>Página de produto</li><li>Pesquisa e filtros</li><li>Categorias</li>
+      </ul>
+    </div>
+    <div class="card feat-block reveal reveal-d2">
+      <h3>Conversão</h3><span class="count">Carrinho &amp; pagamento</span>
+      <ul>
+        <li>Carrinho</li><li>Checkout</li><li>Pagamento online</li><li>Frete automático</li><li>Integração com WhatsApp</li>
+      </ul>
+    </div>
+    <div class="card feat-block reveal reveal-d4">
+      <h3>Gestão</h3><span class="count">Painel administrativo</span>
+      <ul>
+        <li>Painel administrativo</li><li>Cadastro de produtos</li><li>Controle básico de estoque</li><li>Pedidos</li><li>SEO básico</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. TELAS PREVISTAS ============ -->
+<section id="telas">
+  <div class="section-index reveal">04 — Demonstração visual</div>
+  <h2 class="reveal">Telas <em>previstas</em></h2>
+  <p class="section-sub reveal reveal-d1">Previews reais do direcionamento visual da plataforma — elegância, respiro e foco no produto.</p>
+  <div class="tela-slider reveal reveal-d2">
+    <div class="tela-stage">
+      <div class="tela-track" id="telaTrack">
+
+        <div class="tela-slide">
+          <div class="tela-frame"><span class="tela-badge">01 / 08</span><img src="ecommerce_assets/01-home-hero.jpg" alt="Home do e-commerce"></div>
+          <div class="tela-caption"><h4>Home</h4><span>Vitrine principal</span></div>
+        </div>
+
+        <div class="tela-slide">
+          <div class="tela-frame"><span class="tela-badge">02 / 08</span><img src="ecommerce_assets/05-vitrine-categorias.jpg" alt="Vitrine por categorias"></div>
+          <div class="tela-caption"><h4>Vitrine por categorias</h4><span>Navegação por estilo</span></div>
+        </div>
+
+        <div class="tela-slide">
+          <div class="tela-frame"><span class="tela-badge">03 / 08</span><img src="ecommerce_assets/06-catalogo-produtos.jpg" alt="Listagem de produtos com filtros"></div>
+          <div class="tela-caption"><h4>Listagem de produtos</h4><span>Filtros por cor, tamanho e preço</span></div>
+        </div>
+
+        <div class="tela-slide">
+          <div class="tela-frame"><span class="tela-badge">04 / 08</span><img src="ecommerce_assets/07-carrinho.jpg" alt="Carrinho de compras"></div>
+          <div class="tela-caption"><h4>Carrinho</h4><span>Cupom e frete integrados</span></div>
+        </div>
+
+        <div class="tela-slide">
+          <div class="tela-frame"><span class="tela-badge">05 / 08</span><img src="ecommerce_assets/03-newsletter.jpg" alt="Bloco de newsletter"></div>
+          <div class="tela-caption"><h4>Captura de e-mail</h4><span>Newsletter &amp; cupom de boas-vindas</span></div>
+        </div>
+
+        <div class="tela-slide">
+          <div class="tela-frame"><span class="tela-badge">06 / 08</span><img src="ecommerce_assets/08-dashboard-admin.jpg" alt="Dashboard administrativo"></div>
+          <div class="tela-caption"><h4>Dashboard administrativo</h4><span>Vendas, pedidos e estoque em tempo real</span></div>
+        </div>
+
+        <div class="tela-slide">
+          <div class="tela-frame"><span class="tela-badge">07 / 08</span><img src="ecommerce_assets/04-instagram-grid.jpg" alt="Integração com Instagram"></div>
+          <div class="tela-caption"><h4>Vitrine social</h4><span>Integração com Instagram</span></div>
+        </div>
+
+        <div class="tela-slide">
+          <div class="tela-frame"><span class="tela-badge">08 / 08</span><img src="ecommerce_assets/02-footer-institucional.jpg" alt="Rodapé institucional"></div>
+          <div class="tela-caption"><h4>Rodapé institucional</h4><span>Formas de pagamento &amp; atendimento</span></div>
+        </div>
+
+      </div>
+      <button class="tela-arrow prev" id="telaPrev" aria-label="Slide anterior">‹</button>
+      <button class="tela-arrow next" id="telaNext" aria-label="Próximo slide">›</button>
+    </div>
+    <div class="tela-dots" id="telaDots"></div>
+  </div>
+</section>
+
+<!-- ============ 5. INTEGRAÇÕES ============ -->
+<section id="integracoes">
+  <div class="section-index reveal">05 — Conectividade</div>
+  <h2 class="reveal">Integrações <em>previstas</em></h2>
+  <p class="section-sub reveal reveal-d1">A loja conversa com as ferramentas que já fazem parte da rotina da marca e do cliente final.</p>
+  <div class="int-grid">
+    <div class="card int-card reveal"><div class="ico">💠</div><h4>Pix</h4><span>Pagamento instantâneo</span></div>
+    <div class="card int-card reveal reveal-d1"><div class="ico">💳</div><h4>Cartão de crédito</h4><span>Parcelamento automático</span></div>
+    <div class="card int-card reveal reveal-d2"><div class="ico">🧾</div><h4>Boleto</h4><span>Quando aplicável</span></div>
+    <div class="card int-card reveal reveal-d3"><div class="ico">💬</div><h4>WhatsApp</h4><span>Atendimento &amp; pedidos</span></div>
+    <div class="card int-card reveal reveal-d4"><div class="ico">🚚</div><h4>Correios / Melhor Envio</h4><span>Frete automático</span></div>
+    <div class="card int-card reveal"><div class="ico">📷</div><h4>Instagram</h4><span>Vitrine social</span></div>
+    <div class="card int-card reveal reveal-d1"><div class="ico">📊</div><h4>Google Analytics</h4><span>Métricas de tráfego</span></div>
+    <div class="card int-card locked reveal reveal-d2"><div class="ico">🏢</div><h4>ERP</h4><span>Planos maiores<div class="tag">Robusto</div></span></div>
+    <div class="card int-card locked reveal reveal-d3"><div class="ico">🛒</div><h4>Marketplaces</h4><span>ML · Shopee · Amazon<div class="tag">Robusto</div></span></div>
+    <div class="card int-card locked reveal reveal-d4"><div class="ico">🔁</div><h4>Cross-sell / Upsell</h4><span>Recomendação automática<div class="tag">Robusto</div></span></div>
+  </div>
+</section>
+
+<!-- ============ 6. PRAZO ============ -->
+<section id="prazo">
+  <div class="section-index reveal">06 — Planejamento de entrega</div>
+  <h2 class="reveal">Prazo <em>estimado</em></h2>
+  <p class="section-sub reveal reveal-d1">Um cronograma objetivo, do alinhamento inicial até a loja publicada.</p>
+  <div class="card prazo-flow reveal">
+    <div class="prazo-step"><span class="days">02<small style="font-size:16px;">–03</small></span><h4>Planejamento e alinhamento</h4><p>Briefing, definição de escopo e materiais.</p></div>
+    <div class="prazo-step"><span class="days">05–07</span><h4>Design e estrutura</h4><p>Identidade visual, layout e experiência.</p></div>
+    <div class="prazo-step"><span class="days">10–15</span><h4>Desenvolvimento</h4><p>Construção da loja, integrações e painel.</p></div>
+    <div class="prazo-step"><span class="days">03–05</span><h4>Testes e ajustes</h4><p>Validação de fluxos e refinamentos.</p></div>
+    <div class="prazo-step"><span class="days">01–02</span><h4>Publicação</h4><p>Loja no ar, pronta para vender.</p></div>
+  </div>
+  <div class="prazo-total reveal reveal-d2">
+    <div>
+      <div style="font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#cfc7bf; margin-bottom:10px;">Prazo total estimado</div>
+      <div class="big"><span class="counter-white" data-target="20">0</span>–<span class="counter-white" data-target="30">0</span> dias</div>
+    </div>
+    <p>Prazo pode variar conforme o plano escolhido e a agilidade na entrega de materiais, imagens e informações de produto.</p>
+  </div>
+</section>
+
+<!-- ============ 7. CRONOGRAMA ============ -->
+<section id="cronograma">
+  <div class="section-index reveal">07 — Linha do tempo</div>
+  <h2 class="reveal">Cronograma <em>semanal</em></h2>
+  <p class="section-sub reveal reveal-d1">Quatro semanas de execução, com entregas visíveis a cada etapa.</p>
+  <div class="timeline">
+    <div class="track"><div class="track-fill" id="track-fill"></div></div>
+    <div class="timeline-grid">
+      <div class="week reveal"><div class="marker"></div><h4>Semana 1</h4><div class="card"><b>Fundação</b>Briefing, identidade visual, estrutura de páginas e layout geral da loja.</div></div>
+      <div class="week reveal reveal-d1"><div class="marker"></div><h4>Semana 2</h4><div class="card"><b>Loja &amp; catálogo</b>Desenvolvimento da vitrine, catálogo, páginas de produto e navegação.</div></div>
+      <div class="week reveal reveal-d2"><div class="marker"></div><h4>Semana 3</h4><div class="card"><b>Conversão</b>Checkout, pagamentos, frete automático e painel administrativo.</div></div>
+      <div class="week reveal reveal-d3"><div class="marker"></div><h4>Semana 4</h4><div class="card"><b>Publicação</b>Testes, ajustes finais, treinamento da equipe e loja no ar.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. PLANOS ============ -->
+<section id="planos">
+  <div class="section-index reveal">08 — Investimento</div>
+  <h2 class="reveal">Planos <em>&amp; investimento</em></h2>
+  <p class="section-sub reveal reveal-d1">Três formatos pensados para diferentes momentos da operação — do lançamento à escala.</p>
+  <div class="plans-grid">
+
+    <div class="card plan reveal">
+      <h3>Essencial</h3>
+      <p class="desc">Base completa para vender online.</p>
+      <div class="price"><div class="setup">Setup R$ 2.500</div><div class="month">R$ 590<span>/mês</span></div></div>
+      <hr>
+      <ul>
+        <li>Home, catálogo e página de produto</li>
+        <li>Pesquisa, filtros e categorias</li>
+        <li>Carrinho e checkout</li>
+        <li>Pagamento online e frete automático</li>
+        <li>Integração com WhatsApp</li>
+        <li>Painel administrativo</li>
+        <li>Cadastro de produtos e categorias</li>
+        <li>Controle básico de estoque e pedidos</li>
+        <li>SEO básico</li>
+      </ul>
+      <div class="limits">Até 500 SKUs (variações inclusas) · Até 2 usuários admin</div>
+      <button class="btn btn-ghost">Escolher Essencial</button>
+    </div>
+
+    <div class="card plan featured reveal reveal-d2">
+      <div class="ribbon">Mais equilibrado</div>
+      <h3>Profissional</h3>
+      <p class="desc">Tudo do Essencial + conversão e retenção.</p>
+      <div class="price"><div class="setup">Setup R$ 3.500</div><div class="month">R$ 890<span>/mês</span></div></div>
+      <hr>
+      <ul>
+        <li>Tudo do plano Essencial</li>
+        <li>Recuperação de carrinhos abandonados</li>
+        <li>Cupons</li>
+        <li>Lista de desejos</li>
+        <li>Login e área do cliente</li>
+        <li>Histórico de pedidos</li>
+        <li>Avaliações de produtos</li>
+        <li>Newsletter</li>
+      </ul>
+      <div class="limits">Até 3.000 SKUs · Até 2 usuários admin</div>
+      <button class="btn btn-primary">Escolher Profissional</button>
+    </div>
+
+    <div class="card plan reveal reveal-d4">
+      <h3>Robusto</h3>
+      <p class="desc">Gestão e inteligência de negócio.</p>
+      <div class="price"><div class="setup">Setup R$ 5.000</div><div class="month">R$ 1.490<span>/mês</span></div></div>
+      <hr>
+      <ul>
+        <li>Tudo do plano Profissional</li>
+        <li>Dashboard com gráficos e relatórios financeiros</li>
+        <li>Programa de fidelidade</li>
+        <li>Integração com ERP</li>
+        <li>Marketplaces: Mercado Livre, Shopee, Amazon</li>
+        <li>Recomendação personalizada, cross-sell e upsell</li>
+        <li>Multi-idioma e multi-moeda</li>
+        <li>Testes A/B de vitrine e páginas</li>
+        <li>Suporte prioritário</li>
+      </ul>
+      <div class="limits">SKUs e usuários sob consulta · Suporte dedicado</div>
+      <button class="btn btn-ghost">Escolher Robusto</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 9. RECOMENDADO ============ -->
+<section id="recomendado">
+  <div class="rec-wrap">
+    <div>
+      <div class="rec-badge reveal">★ Recomendação da equipe</div>
+      <h2 class="reveal reveal-d1">O plano <em>Profissional</em> é o mais equilibrado</h2>
+      <p class="section-sub reveal reveal-d2" style="margin-bottom:10px;">Entrega uma loja completa, com recursos importantes de conversão e retenção — sem chegar ao investimento do plano Robusto.</p>
+      <div class="rec-points">
+        <div class="rec-point reveal reveal-d3"><span class="n">01</span><div><h4>Recupera vendas perdidas</h4><p>Carrinho abandonado, cupons e lista de desejos aumentam a taxa de conversão.</p></div></div>
+        <div class="rec-point reveal reveal-d4"><span class="n">02</span><div><h4>Fideliza quem já comprou</h4><p>Área do cliente, histórico de pedidos e avaliações constroem recorrência.</p></div></div>
+        <div class="rec-point reveal reveal-d5"><span class="n">03</span><div><h4>Investimento equilibrado</h4><p>Todo o essencial para converter e reter, sem o custo de recursos avançados de escala.</p></div></div>
+      </div>
+    </div>
+    <div class="card rec-card reveal reveal-d2">
+      <div style="font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--rose-dark);">Plano Profissional</div>
+      <div class="price-big">R$ 890<span>/mês</span></div>
+      <div style="font-size:13px; color:var(--gray);">+ Setup de R$ 3.500</div>
+      <div class="compare">
+        <div><b>3.000</b><span>SKUs</span></div>
+        <div><b>8</b><span>Recursos extras</span></div>
+        <div><b>2</b><span>Usuários admin</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. FECHAMENTO ============ -->
+<section id="fechamento">
+  <div class="eyebrow reveal">Próximo passo</div>
+  <h2 class="reveal reveal-d1">Vamos transformar a loja em uma<br><em>operação digital pronta para vender.</em></h2>
+  <p class="section-sub reveal reveal-d2">Próximo passo: alinhamento final do escopo e início do desenvolvimento.</p>
+  <div class="close-actions reveal reveal-d3">
+    <button class="btn btn-primary" onclick="goTo('planos')">Fechar plano Profissional</button>
+    <button class="btn btn-ghost" onclick="goTo('cover')">Revisar proposta</button>
+  </div>
+  <div class="close-mock reveal reveal-d4">
+    <div class="browser-frame">
+      <div class="browser-bar"><span></span><span></span><span></span></div>
+      <img src="ecommerce_assets/01-home-hero.jpg" alt="Preview final da loja">
+    </div>
+  </div>
+  <div class="close-summary reveal reveal-d5">
+    <div><b>R$ 2.500</b>Essencial</div>
+    <div><b>R$ 3.500</b>Profissional ★</div>
+    <div><b>R$ 5.000</b>Robusto</div>
+    <div><b>20–30</b>dias de entrega</div>
+  </div>
+  <footer class="credit reveal reveal-d6">Proposta comercial · E-commerce de Moda Feminina · 2026</footer>
+</section>
+
+<script>
+  const sections = Array.from(document.querySelectorAll('section'));
+  const dotnav = document.getElementById('dotnav');
+  const progressBar = document.getElementById('progress-bar');
+
+  sections.forEach(sec => {
+    const label = sec.querySelector('h2, h1')?.textContent.replace(/\s+/g,' ').trim().slice(0,28) || sec.id;
+    const btn = document.createElement('button');
+    btn.dataset.label = label;
+    btn.addEventListener('click', () => goTo(sec.id));
+    dotnav.appendChild(btn);
+  });
+  const dotButtons = Array.from(dotnav.children);
+
+  function goTo(id){
+    document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  }
+  window.goTo = goTo;
+
+  function onScroll(){
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop/docHeight)*100 : 0) + '%';
+
+    let currentIndex = 0;
+    sections.forEach((sec, i) => {
+      if (scrollTop >= sec.offsetTop - window.innerHeight*0.5) currentIndex = i;
+    });
+    dotButtons.forEach((b,i) => b.classList.toggle('active', i===currentIndex));
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  // Reveal on view
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('in-view');
+      }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(el => io.observe(el));
+
+  // Counters
+  function animateCounter(el){
+    const target = parseInt(el.dataset.target, 10);
+    const duration = 1400;
+    const start = performance.now();
+    function tick(now){
+      const p = Math.min((now-start)/duration, 1);
+      const eased = 1 - Math.pow(1-p, 3);
+      el.textContent = Math.round(eased*target);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  const counters = document.querySelectorAll('.counter, .counter-white');
+  const ioCount = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        animateCounter(entry.target);
+        obs.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.6});
+  counters.forEach(c => ioCount.observe(c));
+
+  // Timeline fill
+  const weeks = document.querySelectorAll('.week');
+  const trackFill = document.getElementById('track-fill');
+  const ioWeek = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('in-view');
+    });
+    const seen = document.querySelectorAll('.week.in-view').length;
+    trackFill.style.width = (seen / weeks.length * 100) + '%';
+  }, {threshold:0.4});
+  weeks.forEach(w => ioWeek.observe(w));
+
+  // Telas previstas — slider
+  const telaTrack = document.getElementById('telaTrack');
+  const telaSlides = document.querySelectorAll('.tela-slide');
+  const telaDotsWrap = document.getElementById('telaDots');
+  const telaStage = document.querySelector('.tela-stage');
+  const telaSliderEl = document.querySelector('.tela-slider');
+  let telaIndex = 0;
+  let telaAutoplay;
+
+  telaSlides.forEach((_, i) => {
+    const dot = document.createElement('button');
+    if (i === 0) dot.classList.add('active');
+    dot.addEventListener('click', () => goToTela(i));
+    telaDotsWrap.appendChild(dot);
+  });
+  const telaDotButtons = Array.from(telaDotsWrap.children);
+
+  function goToTela(i){
+    telaIndex = (i + telaSlides.length) % telaSlides.length;
+    telaTrack.style.transform = `translateX(-${telaIndex * 100}%)`;
+    telaDotButtons.forEach((b, idx) => b.classList.toggle('active', idx === telaIndex));
+  }
+  function startTelaAutoplay(){ telaAutoplay = setInterval(() => goToTela(telaIndex + 1), 5000); }
+  function stopTelaAutoplay(){ clearInterval(telaAutoplay); }
+
+  document.getElementById('telaPrev').addEventListener('click', () => { goToTela(telaIndex - 1); stopTelaAutoplay(); startTelaAutoplay(); });
+  document.getElementById('telaNext').addEventListener('click', () => { goToTela(telaIndex + 1); stopTelaAutoplay(); startTelaAutoplay(); });
+  telaSliderEl.addEventListener('mouseenter', stopTelaAutoplay);
+  telaSliderEl.addEventListener('mouseleave', startTelaAutoplay);
+  startTelaAutoplay();
+
+  let telaTouchStartX = 0;
+  telaStage.addEventListener('touchstart', e => { telaTouchStartX = e.touches[0].clientX; }, {passive:true});
+  telaStage.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - telaTouchStartX;
+    if (Math.abs(dx) > 40){ goToTela(telaIndex + (dx > 0 ? -1 : 1)); stopTelaAutoplay(); startTelaAutoplay(); }
+  }, {passive:true});
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const rect = document.getElementById('telas').getBoundingClientRect();
+    const inView = rect.top < window.innerHeight * 0.6 && rect.bottom > window.innerHeight * 0.4;
+    if (!inView) return;
+    goToTela(telaIndex + (e.key === 'ArrowRight' ? 1 : -1));
+    stopTelaAutoplay(); startTelaAutoplay();
+  });
+
+  // Keyboard navigation between sections
+  document.addEventListener('keydown', (e) => {
+    const scrollTop = window.scrollY;
+    let idx = sections.findIndex(s => scrollTop < s.offsetTop - 10);
+    if (idx === -1) idx = sections.length - 1;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown'){
+      e.preventDefault();
+      goTo(sections[Math.min(idx, sections.length-1)].id);
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp'){
+      e.preventDefault();
+      goTo(sections[Math.max(idx-2,0)].id);
+    }
+  });
+</script>
+</body>
+</html>
